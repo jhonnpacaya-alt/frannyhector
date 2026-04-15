@@ -1,0 +1,198 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>IG Story</title>
+<style>
+body{margin:0;background:black;color:white;font-family:sans-serif;overflow:hidden}
+
+/* header IG */
+.header{
+ position:fixed; top:0; width:100%; padding:10px;
+ display:flex; align-items:center; gap:10px;
+ z-index:10; font-size:14px;
+}
+.avatar{
+ width:36px; height:36px; border-radius:50%;
+ background:url('20260213_213409.jpg') center/cover;
+ border:2px solid white;
+ box-shadow:0 0 0 2px rgba(255,0,100,0.6);
+}
+.name{font-weight:bold}
+.time{opacity:.7; margin-left:auto}
+
+/* barras */
+.progress{
+ position:fixed; top:0; width:100%; display:flex; gap:3px; padding:5px; z-index:11;
+}
+.bar{flex:1; height:3px; background:rgba(255,255,255,.3)}
+.bar div{height:100%; width:0; background:white}
+
+/* stories */
+.story{
+ position:absolute; inset:0; display:flex; flex-direction:column;
+ justify-content:center; align-items:center; text-align:center;
+ opacity:0; transition:.5s;
+}
+.story.active{opacity:1}
+
+.bg{position:absolute; inset:0; background-size:cover; background-position:center; filter:brightness(.5); z-index:-1}
+
+/* chat */
+.chat{background:rgba(0,0,0,.6); padding:10px 15px; border-radius:20px; max-width:70%; margin-top:10px}
+
+/* start */
+.start{
+ position:fixed; inset:0; background:black; display:flex;
+ flex-direction:column; justify-content:center; align-items:center; z-index:20;
+}
+button{padding:12px 20px; border:none; border-radius:30px; margin-top:20px}
+
+/* visto */
+.seen{
+ position:fixed; bottom:60px; width:100%; text-align:center;
+ font-size:12px; opacity:.6;
+}
+
+/* reply */
+.reply{
+ position:fixed; bottom:10px; width:100%; display:flex; justify-content:center;
+}
+.reply input{
+ width:80%; padding:10px; border-radius:20px; border:none;
+}
+
+</style>
+</head>
+<body>
+
+<div class="start" id="start">
+<h1>Felices 2 meses 🖤</h1>
+<button onclick="startStory()">Empezar</button>
+</div>
+
+<div class="progress" id="progress"></div>
+
+<div class="header">
+<div class="avatar"></div>
+<div class="name">Frann y Hector</div>
+<div class="time" id="time"></div>
+</div>
+
+<div class="story" id="s0">
+<div class="bg" style="background-image:url('20260222_204443.jpg')"></div>
+<div class="chat">Todo empezó sin planearlo...</div>
+</div>
+
+<div class="story" id="s1">
+<div class="bg" style="background-image:url('20260322_110142~2.jpg')"></div>
+<div class="chat">pero te fuiste quedando en mí</div>
+</div>
+
+<div class="story" id="s2">
+<div class="bg" style="background-image:url('20260322_110114.jpg')"></div>
+<div class="chat">y ahora eres parte de mi todo</div>
+</div>
+
+<div class="story" id="s3">
+<div class="bg" style="background-image:url('20260413_224159.jpg')"></div>
+<div class="chat">esto que tenemos... es real</div>
+</div>
+
+<div class="story" id="s3">
+<div class="bg" style="background-image:url('20260214_194904.jpg')"></div>
+<div class="chat">gracia mi colmillitos jejeje</div>
+</div>
+
+<div class="story" id="s3">
+<div class="bg" style="background-image:url('Screenshot_20260401_175524_WhatsApp.jpg')"></div>
+<div class="chat">estaré para ti 🥺 i lou u</div>
+</div>
+
+<div class="story" id="s4">
+<video autoplay loop muted style="width:80%">
+<source src="20260413_224233.mp4">
+</video>
+<div class="chat">nosotros 🖤</div>
+</div>
+
+<div class="story" id="s5">
+<div class="bg" style="background:#a4cdbd"></div>
+<h1>te amo 🖤</h1>
+<div class="chat">gracias por soportarme</div>
+</div>
+
+<div class="seen">Visto 🖤</div>
+
+<div class="reply">
+<input placeholder="Responder a esta historia...">
+</div>
+
+<audio id="music" loop>
+<source src="love.mp3">
+</audio>
+
+<script>
+let index=0;
+let stories=document.querySelectorAll('.story');
+let progress=document.getElementById('progress');
+let timer;
+let paused=false;
+
+stories.forEach(()=>{
+ let b=document.createElement('div');
+ b.className='bar';
+ let inner=document.createElement('div');
+ b.appendChild(inner);
+ progress.appendChild(b);
+});
+let bars=document.querySelectorAll('.bar div');
+
+function show(i){
+ stories.forEach(s=>s.classList.remove('active'));
+ stories[i].classList.add('active');
+ animateBar(i);
+}
+
+function animateBar(i){
+ let width=0;
+ clearInterval(timer);
+ timer=setInterval(()=>{
+ if(paused) return;
+ width+=1;
+ bars[i].style.width=width+'%';
+ if(width>=100){
+ clearInterval(timer);
+ next();
+ }
+ },50);
+}
+
+function next(){ if(index<stories.length-1){index++; show(index);} }
+function prev(){ if(index>0){index--; show(index);} }
+
+function startStory(){
+ document.getElementById('start').style.display='none';
+ document.getElementById('music').play();
+ show(index);
+}
+
+window.addEventListener('pointerdown',()=>paused=true);
+window.addEventListener('pointerup',()=>paused=false);
+
+window.addEventListener('click',(e)=>{
+ if(e.clientX<window.innerWidth/2){prev();}
+ else{next();}
+});
+
+function updateTime(){
+ let d=new Date();
+ document.getElementById('time').innerText=d.getHours()+":"+String(d.getMinutes()).padStart(2,'0');
+}
+setInterval(updateTime,1000);
+updateTime();
+</script>
+
+</body>
+</html>
